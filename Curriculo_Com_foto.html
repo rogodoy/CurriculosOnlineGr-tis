@@ -1,0 +1,262 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Currículo Inteligente | VitrineCV</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10b981">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* ESTILOS GERAIS */
+        * { box-sizing: border-box; }
+        body { background-color: #0f172a; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; color: #333; }
+        nav { width: 100%; background: rgba(15, 23, 42, 0.95); padding: 15px 5%; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; position: fixed; top: 0; z-index: 100; color: white; }
+        .brand { font-size: 20px; font-weight: 800; color: white; text-decoration: none; }
+        .brand span { color: #10b981; }
+        .back-link { color: #94a3b8; text-decoration: none; font-size: 14px; }
+        .main-content { margin-top: 80px; width: 100%; display: flex; flex-direction: column; align-items: center; padding-bottom: 50px; }
+        .page { width: 210mm; min-height: 297mm; background: white; box-shadow: 0 0 20px rgba(0,0,0,0.5); display: flex; overflow: hidden; position: relative; }
+        .left-side { width: 32%; background-color: #2c3e50; color: white; padding: 30px 20px; text-align: center; }
+        .right-side { width: 68%; padding: 40px; color: #333; }
+        
+        .photo-container { width: 140px; height: 140px; background-color: #95a5a6; border-radius: 50%; margin: 0 auto 20px; border: 4px solid #ecf0f1; overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; }
+        .photo-container img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        
+        /* ÁREAS EDITÁVEIS */
+        [contenteditable]:hover { outline: 1px dashed #10b981; background: rgba(16, 185, 129, 0.05); cursor: text; }
+        [contenteditable]:focus { outline: 2px solid #10b981; background: white; }
+        
+        /* BOTÕES DE EDIÇÃO */
+        .editable-item { position: relative; transition: 0.2s; border: 1px dashed transparent; }
+        .editable-item:hover { border-color: #ccc; }
+
+        /* ESTILO SEMPRE VISÍVEL */
+        .btn-remove { 
+            display: flex; 
+            position: absolute; 
+            right: -25px; 
+            top: 0; 
+            background: #ef4444; 
+            color: white; 
+            border: none; 
+            width: 24px; 
+            height: 24px; 
+            border-radius: 50%; 
+            cursor: pointer; 
+            font-size: 12px; 
+            z-index: 50;
+            align-items: center; 
+            justify-content: center;
+            opacity: 0.4; /* Transparente */
+            transition: 0.2s;
+            user-select: none;
+        }
+        
+        .editable-item:hover .btn-remove { opacity: 0.8; }
+        
+        .btn-remove:hover { 
+            opacity: 1 !important; 
+            transform: scale(1.1);
+            background-color: #dc2626; 
+        }
+
+        .btn-add-more { 
+            background-color: transparent; 
+            border: 2px dashed #10b981; 
+            color: #10b981; 
+            width: 100%; 
+            padding: 5px; 
+            margin-top: 10px; 
+            cursor: pointer; 
+            font-size: 12px; 
+            font-weight: bold; 
+            border-radius: 4px; 
+        }
+        .btn-add-more:hover { background-color: #10b981; color: white; }
+
+        /* TEXTOS */
+        h1 { margin: 0; text-transform: uppercase; color: #2c3e50; font-size: 28px; line-height: 1.2; }
+        .job-title-main { font-size: 16px; color: #7f8c8d; margin-bottom: 25px; font-weight: 500; text-transform: uppercase; }
+        .section-title { font-size: 16px; color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 5px; margin-top: 25px; margin-bottom: 15px; text-transform: uppercase; font-weight: bold; }
+        ul { padding-left: 0; list-style: none; }
+        li { margin-bottom: 8px; font-size: 13px; position: relative; }
+        .experience-item { margin-bottom: 20px; }
+        .contact-item { font-size: 13px; margin-bottom: 12px; text-align: left; display: flex; gap: 8px; align-items: center; }
+        .left-side h2 { font-size: 14px; text-transform: uppercase; border-bottom: 1px solid #7f8c8d; padding-bottom: 5px; margin-top: 25px; margin-bottom: 10px; text-align: left; color: #ecf0f1; }
+
+        /* FLOATING ACTION */
+        .floating-actions { position: fixed; bottom: 30px; right: 30px; z-index: 1000; }
+        .btn-action { background-color: #10b981; color: #020617; border: none; padding: 15px 25px; border-radius: 50px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+
+        /* IMPRESSÃO */
+        @media print {
+            .btn-add-more, .btn-remove, nav, .floating-actions, .instructions, .modal-overlay { display: none !important; }
+            .editable-item { border: none !important; }
+            body { background: white; }
+            .page { box-shadow: none; margin: 0; width: 100%; }
+            .main-content { margin: 0; padding: 0; }
+        }
+
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.95); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .modal-content { background: #0f172a; padding: 30px; border-radius: 16px; border: 1px solid #1e293b; text-align: center; width: 90%; max-width: 400px; color: #f8fafc; position: relative; }
+        .btn-pix { background: transparent; border: 1px solid #10b981; color: #10b981; padding: 10px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 10px; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-pix:hover { background: #10b981; color: #020617; }
+        .btn-download-final { background: #334155; border: none; color: white; padding: 12px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: 500; margin-top: 10px; transition: 0.2s; }
+        .btn-download-final:hover { background: #475569; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; color: #64748b; font-size: 24px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="brand"><i class="fas fa-file-alt"></i> Vitrine<span>CV</span></a>
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Voltar</a>
+    </nav>
+
+    <div class="main-content">
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="loadImage(event)">
+        
+        <div class="page">
+            <div class="left-side">
+                <div class="photo-container" onclick="document.getElementById('fileInput').click()">
+                    <div class="photo-placeholder" id="placeholderText"><i class="fas fa-camera"></i><br>Foto</div>
+                    <img id="profileImage" src="" alt="Foto">
+                </div>
+
+                <div contenteditable="true">
+                    <h2>Contato</h2>
+                    <div class="contact-item">📞 (11) 99999-9999</div>
+                    <div class="contact-item">📧 email@exemplo.com</div>
+                    <div class="contact-item">📍 Cidade, Estado</div>
+                    
+                    <h2>Habilidades</h2>
+                    <div id="skills-container">
+                        <div class="editable-item">
+                            <button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button>
+                            <li>Sua Habilidade Principal</li>
+                        </div>
+                    </div>
+                    <button class="btn-add-more" contenteditable="false" onclick="addSkill()">+ Adicionar Habilidade</button>
+
+                    <h2>Idiomas</h2>
+                    <div id="langs-container">
+                        <div class="editable-item">
+                            <button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button>
+                            <li>Português (Nativo)</li>
+                        </div>
+                    </div>
+                    <button class="btn-add-more" contenteditable="false" onclick="addLang()">+ Adicionar Idioma</button>
+                </div>
+            </div>
+
+            <div class="right-side" contenteditable="true">
+                <h1>SEU NOME</h1>
+                <div class="job-title-main">CARGO DESEJADO</div>
+
+                <div class="section-title">Resumo Profissional</div>
+                <p>Resumo breve das suas qualificações...</p>
+
+                <div class="section-title">Experiência Profissional</div>
+                <div id="experience-container">
+                    <div class="editable-item experience-item">
+                        <button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button>
+                        <div style="font-weight: bold;">Cargo Ocupado</div>
+                        <div style="font-style: italic; font-size: 12px; color: #555;">Nome da Empresa | Jan 2020 - Atual</div>
+                        <p>• Principais atividades realizadas.</p>
+                    </div>
+                </div>
+                <button class="btn-add-more" contenteditable="false" onclick="addExperience()">+ Adicionar Experiência</button>
+
+                <div class="section-title">Formação Acadêmica</div>
+                <div id="education-container">
+                    <div class="editable-item experience-item">
+                        <button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button>
+                        <div style="font-weight: bold;">Nome do Curso</div>
+                        <div style="font-style: italic; font-size: 12px; color: #555;">Instituição | Conclusão: 2020</div>
+                    </div>
+                </div>
+                <button class="btn-add-more" contenteditable="false" onclick="addEducation()">+ Adicionar Formação</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-actions">
+        <button class="btn-action" onclick="abrirModal()">
+            <i class="fas fa-download"></i> Baixar PDF
+        </button>
+    </div>
+
+    <div id="downloadModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-modal" onclick="finalizarDownload()">&times;</button>
+            
+            <h3 style="color:#10b981; margin-bottom: 5px;">Seu PDF está pronto!</h3>
+            <p style="color:#94a3b8; font-size: 14px; line-height: 1.4;">
+                Se este modelo te ajudou, considere pagar um cafezinho para manter o site gratuito. ☕
+            </p>
+            
+            <div style="background: white; padding: 10px; display: inline-block; border-radius: 12px; margin: 15px 0;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=pix@exemplo.com" style="width:120px; height:120px; display:block;">
+            </div>
+
+            <button class="btn-pix" onclick="copiarPix()">
+                <i class="far fa-copy"></i> Copiar Chave Pix
+            </button>
+
+            <div style="width: 100%; height: 1px; background: #1e293b; margin: 15px 0;"></div>
+
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 5px;">Prefiro não doar agora:</p>
+            
+            <button class="btn-download-final" onclick="finalizarDownload()">
+                <i class="fas fa-file-download"></i> Baixar PDF Gratuitamente
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal() { document.getElementById('downloadModal').style.display = 'flex'; }
+        function finalizarDownload() { document.getElementById('downloadModal').style.display = 'none'; setTimeout(function() { window.print(); }, 500); }
+
+        function copiarPix() {
+            const CHAVE_PIX = "a2c48b7f-d7f6-4fc6-80cc-9353c99685e7";
+            navigator.clipboard.writeText(CHAVE_PIX).then(() => {
+                const btn = document.querySelector('.btn-pix');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Chave Copiada!';
+                btn.style.backgroundColor = "#10b981";
+                btn.style.color = "#020617";
+                setTimeout(() => { btn.innerHTML = originalText; btn.style.backgroundColor = "transparent"; btn.style.color = "#10b981"; }, 3000);
+            });
+        }
+
+        function removeElement(button) { if(confirm('Remover este item?')) { button.parentElement.remove(); } }
+        
+        function addSkill() {
+            document.getElementById('skills-container').insertAdjacentHTML('beforeend', '<div class="editable-item"><button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button><li>Nova Habilidade</li></div>');
+        }
+        function addLang() {
+            document.getElementById('langs-container').insertAdjacentHTML('beforeend', '<div class="editable-item"><button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button><li>Novo Idioma</li></div>');
+        }
+        function addExperience() {
+            const html = '<div class="editable-item experience-item"><button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button><div style="font-weight: bold;">Novo Cargo</div><div style="font-style: italic; font-size: 12px; color: #555;">Empresa | Período</div><p>• Atividades...</p></div>';
+            document.getElementById('experience-container').insertAdjacentHTML('beforeend', html);
+        }
+        function addEducation() {
+            const html = '<div class="editable-item experience-item"><button class="btn-remove" contenteditable="false" onmousedown="removeElement(this); return false;"><i class="fas fa-times"></i></button><div style="font-weight: bold;">Curso</div><div style="font-style: italic; font-size: 12px; color: #555;">Instituição | Ano</div></div>';
+            document.getElementById('education-container').insertAdjacentHTML('beforeend', html);
+        }
+        function loadImage(event) {
+            var image = document.getElementById('profileImage');
+            var placeholder = document.getElementById('placeholderText');
+            if (event.target.files && event.target.files[0]) {
+                image.src = URL.createObjectURL(event.target.files[0]);
+                image.style.display = 'block';
+                placeholder.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

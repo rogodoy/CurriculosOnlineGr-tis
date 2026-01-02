@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Cartas Profissionais | VitrineCV</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10b981">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+        body { background-color: #0f172a; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; color: #333; display: flex; flex-direction: column; align-items: center; }
+
+        nav { width: 100%; background: rgba(15, 23, 42, 0.95); padding: 15px 5%; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; position: fixed; top: 0; z-index: 100; color: white; }
+        .brand { font-size: 20px; font-weight: 800; color: white; text-decoration: none; }
+        .brand span { color: #10b981; }
+        .back-link { color: #94a3b8; text-decoration: none; font-size: 14px; }
+
+        .controls { margin-top: 100px; margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .btn-model { background: #1e293b; color: white; border: 1px solid #334155; padding: 10px 20px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .btn-model:hover, .btn-model.active { background: #10b981; border-color: #10b981; color: #020617; font-weight: bold; }
+
+        .page { background: white; width: 210mm; min-height: 297mm; padding: 25mm; box-shadow: 0 0 20px rgba(0,0,0,0.5); margin-bottom: 50px; }
+        .editable-area { outline: none; line-height: 1.6; white-space: pre-wrap; font-family: 'Times New Roman', serif; font-size: 12pt; }
+        [contenteditable]:hover { background: rgba(16, 185, 129, 0.05); }
+
+        .floating-actions { position: fixed; bottom: 30px; right: 30px; z-index: 1000; }
+        .btn-action { background-color: #10b981; color: #020617; border: none; padding: 15px 25px; border-radius: 50px; font-weight: bold; cursor: pointer; display: flex; gap: 10px; align-items: center; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); font-size: 16px; }
+
+        @media print {
+            body { background: white; }
+            nav, .controls, .floating-actions, .modal-overlay { display: none !important; }
+            .page { box-shadow: none; margin: 0; }
+        }
+
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.95); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); font-family: 'Segoe UI', sans-serif; }
+        .modal-content { background: #0f172a; padding: 30px; border-radius: 16px; border: 1px solid #1e293b; text-align: center; width: 90%; max-width: 400px; color: #f8fafc; position: relative; }
+        .btn-pix { background: transparent; border: 1px solid #10b981; color: #10b981; padding: 10px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 10px; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-pix:hover { background: #10b981; color: #020617; }
+        .btn-download-final { background: #334155; border: none; color: white; padding: 12px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: 500; margin-top: 10px; transition: 0.2s; }
+        .btn-download-final:hover { background: #475569; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; color: #64748b; font-size: 24px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="brand"><i class="fas fa-pen-nib"></i> Vitrine<span>CV</span></a>
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Voltar</a>
+    </nav>
+
+    <div class="controls">
+        <button class="btn-model active" onclick="loadModel('apresentacao')">Carta de Apresentação</button>
+        <button class="btn-model" onclick="loadModel('comercial')">Proposta Comercial (B2B)</button>
+        <button class="btn-model" onclick="loadModel('demissao')">Carta de Demissão</button>
+    </div>
+
+    <div class="page">
+        <div id="editor" class="editable-area" contenteditable="true">
+            Selecione um modelo acima para começar...
+        </div>
+    </div>
+
+    <div class="floating-actions">
+        <button class="btn-action" onclick="abrirModal()"><i class="fas fa-print"></i> Imprimir / PDF</button>
+    </div>
+
+    <div id="downloadModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-modal" onclick="finalizarDownload()">&times;</button>
+            <h3 style="color:#10b981; margin-bottom: 5px;">Documento Pronto!</h3>
+            <p style="color:#94a3b8; font-size: 14px; line-height: 1.4;">
+                Se esta ferramenta economizou seu tempo, pague um café para o desenvolvedor. ☕
+            </p>
+            <div style="background: white; padding: 10px; display: inline-block; border-radius: 12px; margin: 15px 0;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=pix@exemplo.com" style="width:120px; height:120px; display:block;">
+            </div>
+            <button class="btn-pix" onclick="copiarPix()"><i class="far fa-copy"></i> Copiar Chave Pix</button>
+            <div style="width: 100%; height: 1px; background: #1e293b; margin: 15px 0;"></div>
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 5px;">Prefiro não doar agora:</p>
+            <button class="btn-download-final" onclick="finalizarDownload()"><i class="fas fa-file-download"></i> Baixar PDF Gratuitamente</button>
+        </div>
+    </div>
+
+    <script>
+        function abrirModal() { document.getElementById('downloadModal').style.display = 'flex'; }
+        
+        function finalizarDownload() {
+            document.getElementById('downloadModal').style.display = 'none';
+            setTimeout(function() { window.print(); }, 500);
+        }
+
+        function copiarPix() {
+            const CHAVE_PIX = "a2c48b7f-d7f6-4fc6-80cc-9353c99685e7";
+            navigator.clipboard.writeText(CHAVE_PIX).then(() => {
+                const btn = document.querySelector('.btn-pix');
+                btn.innerHTML = '<i class="fas fa-check"></i> Chave Copiada!';
+                btn.style.backgroundColor = "#10b981";
+                btn.style.color = "#020617";
+                setTimeout(() => { btn.innerHTML = '<i class="far fa-copy"></i> Copiar Chave Pix'; btn.style.backgroundColor = "transparent"; btn.style.color = "#10b981"; }, 3000);
+            });
+        }
+
+        const models = {
+            apresentacao: `<strong>[Seu Nome]</strong>\\n[Seu Telefone] | [Seu Email] | [LinkedIn]\\n\\n<strong>À [Nome da Empresa]</strong>\\nA/C Equipe de Recrutamento\\n\\nPrezados,\\n\\nCom grande entusiasmo, submeto minha candidatura à vaga de <strong>[Nome da Vaga]</strong>. Acompanho a trajetória da [Nome da Empresa] e admiro sua posição no mercado.\\n\\nAo longo da minha carreira, desenvolvi habilidades sólidas em [Citar Habilidade]. No meu último desafio profissional, fui responsável por [Citar Conquista], o que acredito estar alinhado com os objetivos desta posição.\\n\\nEstou à disposição para uma entrevista.\\n\\nAtenciosamente,\\n\\n__________________________\\n[Seu Nome]`,
+
+            comercial: `<strong>[Nome da Sua Empresa]</strong>\\n[Seu Site ou Email]\\n\\n<strong>Para: [Nome da Empresa Cliente]</strong>\\nA/C [Nome do Gestor]\\n\\n<strong>Assunto: Proposta de Parceria</strong>\\n\\nPrezado(a),\\n\\nGostaria de apresentar a <strong>[Sua Empresa]</strong>. Identificamos uma oportunidade de colaborar com a [Empresa Cliente] para otimizar seus processos de [Área].\\n\\nNossa solução oferece:\\n1. Redução de custos;\\n2. Aumento de produtividade.\\n\\nGostaria de agendar uma breve reunião para demonstrar como podemos gerar valor para seu negócio.\\n\\nCordialmente,\\n\\n<strong>[Seu Nome]</strong>\\n[Seu Cargo]`,
+
+            demissao: `[Cidade], [Dia] de [Mês] de [Ano].\\n\\nÀ <strong>[Nome da Empresa]</strong>\\nA/C RH ou Gestor\\n\\n<strong>Assunto: Pedido de Demissão</strong>\\n\\nPrezados,\\n\\nVenho por meio desta comunicar formalmente meu pedido de demissão do cargo de <strong>[Seu Cargo]</strong>.\\n\\nAgradeço imensamente pelas oportunidades de aprendizado que tive. Cumprirei o aviso prévio até o dia [Data Final] e me coloco à disposição para auxiliar na transição.\\n\\nAtenciosamente,\\n\\n__________________________\\n<strong>[Seu Nome Completo]</strong>`
+        };
+
+        function loadModel(type) {
+            document.getElementById('editor').innerHTML = models[type].replace(/\\n/g, '<br>');
+            document.querySelectorAll('.btn-model').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        loadModel('apresentacao');
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="_byS5mEdNlfLvu_d4mMWPu46L45EN4L_CTgRmM2aI1M" />
+    <title>VitrineCV | Criar Currículo Grátis e Cartas Profissionais</title>
+    <meta name="description" content="Crie currículos com foto, currículos simples e cartas de apresentação gratuitamente. Baixe em PDF pronto para imprimir.">
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10b981">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #8b5cf6;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--darker); color: var(--light); line-height: 1.6; }
+        
+        /* HEADER */
+        header { position: fixed; width: 100%; top: 0; z-index: 1000; background-color: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; max-width: 1200px; margin: 0 auto; }
+        
+        .brand-logo { display: flex; align-items: center; text-decoration: none; gap: 10px; }
+        .brand-icon-svg { width: 32px; height: 32px; color: var(--primary); }
+        .brand-text { font-size: 24px; font-weight: 800; color: var(--light); }
+        .brand-text span { color: var(--primary); }
+
+        .nav-links a { color: var(--gray); text-decoration: none; margin-left: 20px; font-weight: 500; transition: 0.3s; font-size: 14px; }
+        .nav-links a:hover { color: var(--primary); }
+        .btn-cta-nav { background-color: var(--primary); color: var(--darker); padding: 8px 20px; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 14px; }
+
+        /* HERO SECTION */
+        .hero { padding: 140px 20px 60px; text-align: center; background: radial-gradient(circle at center, #1e293b 0%, #020617 100%); }
+        .hero h1 { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1; margin-bottom: 20px; background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.2rem; color: var(--gray); margin-bottom: 40px; max-width: 700px; margin: 0 auto 40px; }
+
+        .cta-group { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .btn-main { padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: bold; text-decoration: none; transition: transform 0.2s; display: inline-flex; align-items: center; gap: 10px; border: none; cursor: pointer; }
+        .btn-filled { background: var(--primary); color: var(--darker); }
+        .btn-filled:hover { background: var(--primary-dark); transform: translateY(-3px); }
+        .btn-outline { background: transparent; border: 1px solid var(--gray); color: var(--light); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* ADSENSE AREA */
+        .ad-container { width: 100%; max-width: 728px; margin: 40px auto; padding: 20px; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100px; }
+        .ad-label { font-size: 10px; color: var(--gray); text-transform: uppercase; margin-bottom: 5px; }
+
+        /* SERVICES GRID */
+        .services { padding: 80px 5%; background-color: var(--dark); }
+        .section-title { text-align: center; margin-bottom: 50px; }
+        .section-title h2 { font-size: 2.5rem; color: var(--light); margin-bottom: 10px; }
+        .section-title p { color: var(--gray); }
+        
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+        
+        .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 30px; border-radius: 16px; transition: 0.3s; display: flex; flex-direction: column; align-items: flex-start; }
+        .card:hover { border-color: var(--primary); transform: translateY(-5px); background: rgba(255,255,255,0.05); }
+        
+        .card-icon { width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+        .bg-green { background: rgba(16, 185, 129, 0.1); color: var(--primary); }
+        .bg-purple { background: rgba(139, 92, 246, 0.1); color: var(--secondary); }
+        .bg-blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+
+        .card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .card p { color: var(--gray); margin-bottom: 25px; flex-grow: 1; }
+        
+        .btn-card { width: 100%; padding: 12px; text-align: center; border-radius: 8px; font-weight: bold; text-decoration: none; transition: 0.2s; }
+        .btn-card-primary { background: var(--primary); color: var(--darker); }
+        .btn-card-primary:hover { background: var(--primary-dark); }
+        .btn-card-secondary { background: transparent; border: 1px solid var(--gray); color: var(--light); }
+        .btn-card-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* TUTORIAL SECTION */
+        .tutorial-cta { background-color: var(--darker); padding: 80px 5%; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+        .tutorial-content { max-width: 800px; margin: 0 auto; }
+
+        /* FOOTER */
+        footer { padding: 40px 5%; background-color: #000; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; color: var(--gray); font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero { padding-top: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <a href="#" class="brand-logo">
+                <svg class="brand-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/>
+                    <path d="M8 15.5l2.5 2.5 5-5" stroke="currentColor" stroke-width="2" fill="none"/>
+                </svg>
+                <span class="brand-text">Vitrine<span>CV</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="#modelos">Modelos</a>
+                <a href="Gerador_Cartas.html">Cartas</a>
+                <a href="Pagina_Tutorial.html">Como Usar</a> </div>
+            <a href="#modelos" class="btn-cta-nav">Começar</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Seu Currículo Merece Destaque</h1>
+        <p>Crie currículos profissionais, cartas de apresentação e documentos empresariais. 100% Gratuito, Online e Seguro.</p>
+        
+        <div class="cta-group">
+            <a href="Curriculo_Com_Foto.html" class="btn-main btn-filled"><i class="fas fa-camera"></i> Criar com Foto</a>
+            <a href="Curriculo_Simples.html" class="btn-main btn-outline"><i class="fas fa-file-alt"></i> Criar Simples</a>
+        </div>
+    </section>
+
+    <div class="ad-container">
+        <span class="ad-label">Publicidade</span>
+        <div style="color: #555; font-size: 12px;">Espaço para Banner (728x90)</div>
+    </div>
+
+    <section id="modelos" class="services">
+        <div class="section-title">
+            <h2>Escolha seu Modelo</h2>
+            <p>Selecione uma das ferramentas abaixo para começar a editar.</p>
+        </div>
+
+        <div class="grid-cards">
+            
+            <div class="card">
+                <div class="card-icon bg-green"><i class="fas fa-user-tie"></i></div>
+                <h3>Currículo Moderno</h3>
+                <p>Layout com duas colunas e espaço para foto. Agora você pode adicionar ou remover experiências facilmente.</p>
+                <a href="Curriculo_Com_Foto.html" class="btn-card btn-card-primary">Criar Agora</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon bg-blue"><i class="fas fa-file-contract"></i></div>
+                <h3>Currículo Executivo</h3>
+                <p>Modelo clássico, sem foto e com foco total no texto. O preferido de RHs tradicionais e sistemas ATS.</p>
+                <a href="Curriculo_Simples.html" class="btn-card btn-card-secondary">Criar Agora</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon bg-purple"><i class="fas fa-pen-nib"></i></div>
+                <h3>Gerador de Cartas</h3>
+                <p>Escreva cartas de apresentação, propostas comerciais ou cartas de demissão com textos prontos.</p>
+                <a href="Gerador_Cartas.html" class="btn-card btn-card-secondary">Escrever Carta</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="tutorial-cta">
+        <div class="tutorial-content">
+            <h2 style="font-size: 2rem; margin-bottom: 20px;">Primeira vez por aqui?</h2>
+            <p style="color: var(--gray); margin-bottom: 30px;">Preparamos um guia rápido mostrando como editar textos, adicionar foto e salvar seu PDF corretamente.</p>
+            <a href="Pagina_Tutorial.html" class="btn-main btn-outline" style="border-color: var(--secondary); color: var(--secondary);">
+                <i class="fas fa-book-open"></i> Ver Tutorial Passo a Passo
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 VitrineCV.com.br. Todos os direitos reservados.</p>
+        <div style="margin-top: 15px;">
+            <a href="Pagina_Tutorial.html" style="color:#666; margin:0 10px; text-decoration:none; font-size:12px;">Como Usar</a>
+            <a href="#" style="color:#666; margin:0 10px; text-decoration:none; font-size:12px;">Privacidade</a>
+            <a href="#" style="color:#666; margin:0 10px; text-decoration:none; font-size:12px;">Contato</a>
+        </div>
+    </footer>
+
+</body>
+</html>
